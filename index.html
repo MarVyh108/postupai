@@ -324,6 +324,25 @@ h2 {
   .program-university{font-weight:bold;color:var(--blue)}
   .program h3{line-height:1.35}
   .results{scroll-margin-top:12px}
+
+.modes {display:grid;grid-template-columns:1fr 1fr;background:#eef2fb;border-radius:9px;padding:4px;gap:4px}
+.modes button {font:inherit;font-weight:bold;font-size:15px;cursor:pointer;background:transparent;color:var(--blue-dark);border:0;border-radius:6px;padding:12px 6px}
+.modes button[aria-pressed=true] {background:var(--blue);color:white}
+.modes button:focus-visible,summary:focus-visible {outline:3px solid #ad640a}
+.hint {font-size:14px;color:#48576c;margin:12px 0 22px}
+.subjects #baseMathWarning {display:none}
+.subjects label[for=russianScore] {margin-bottom:0}
+.results-list {grid-template-columns:minmax(0,1fr)}
+summary {cursor:pointer;font-weight:bold;color:var(--blue-dark);font-size:16px}
+details[open] summary {border-bottom:1px solid var(--line);padding-bottom:12px}
+.requirements {background:#f4f7fd;margin:12px 0;padding:12px 15px;border-radius:6px;font-size:14px}
+.requirements h3 {font-size:15px}
+.limits {display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.limits b {color:var(--blue-dark)}
+.total {border-top:1px solid #d5deef;margin:7px 0 0;padding-top:8px;font-weight:bold}
+details .program-meta {margin-top:12px}
+#resultsCaption {font-size:14px}
+@media(max-width:480px){.modes button{font-size:14px}.program{padding:13px}.form-card{padding:14px}}
   </style>
   
 </head>
@@ -337,37 +356,17 @@ h2 {
 
   <main class="container">
     <section class="intro">
-      <h1>Подбор вузов по результатам ЕГЭ</h1>
+      <h1>Подбор вузов по ЕГЭ</h1>
       <p>Для учеников 10–11 классов и выпускников. В каталоге 275 программ и профилей из 8 вузов. Условия приёма за 2026 год.</p>
     </section>
 
     <section class="form-card">
+      <div class="modes" role="group" aria-label="Режим подбора">
+        <button type="button" id="byPoints" aria-pressed="true">Куда я могу поступить?</button>
+        <button type="button" id="bySubjects" aria-pressed="false">Сколько баллов нужно?</button>
+      </div>
+      <p class="hint" id="hint"></p>
       <form id="searchForm" novalidate>
-        <div class="form-row">
-          <label for="mode">Как искать?</label>
-          <select id="mode"><option value="scores">По предметам и баллам ЕГЭ</option><option value="subjects">Только по предметам · баллов пока нет</option></select>
-        </div>
-        <div class="form-row">
-          <label for="direction">Направление подготовки</label>
-          <select id="direction">
-            <option value="">Все направления · пока выбираю</option>
-            <option value="it">Информационные технологии</option>
-            <option value="engineering">Инженерное дело</option>
-            <option value="bio">Химия и биология</option>
-            <option value="medicine">Медицина и фармацевтика</option>
-            <option value="agro">Сельское хозяйство и ветеринария</option>
-            <option value="science">Естественные и точные науки</option>
-            <option value="education">Педагогика и психология</option>
-            <option value="economics">Экономика и управление</option>
-            <option value="law">Юриспруденция</option>
-            <option value="humanities">Гуманитарные науки</option>
-            <option value="social">Общественные науки</option>
-            <option value="building">Архитектура и строительство</option>
-            <option value="media">Искусство, дизайн и медиа</option>
-            <option value="transport">Транспорт и логистика</option>
-</select>
-        </div>
-
         <div class="form-row">
           <label for="russianScore">Русский язык <span class="required">обязательно</span></label>
           <input id="russianScore" type="number" min="0" max="100" step="1" placeholder="Баллы от 0 до 100" required>
@@ -418,7 +417,7 @@ h2 {
             </select>
             <input aria-label="Баллы 2" id="extraScore2" type="number" min="0" max="100" step="1" placeholder="Баллы" required>
           </div>
-          <p class="field-note">С профильной математикой можно указать один дополнительный предмет.</p>
+          <p class="field-note">Можно выбрать один или два дополнительных предмета. Базовая математика в сумму ЕГЭ не входит.</p>
         </div>
 
         <p class="warning" id="baseMathWarning" hidden>
@@ -426,8 +425,29 @@ h2 {
           Программы, где требуется профильная математика, не будут показаны.
         </p>
 
+        <div class="form-row">
+          <label for="direction">Направление подготовки</label>
+          <select id="direction">
+            <option value="">Все направления · пока выбираю</option>
+            <option value="it">Информационные технологии</option>
+            <option value="engineering">Инженерное дело</option>
+            <option value="bio">Химия и биология</option>
+            <option value="medicine">Медицина и фармацевтика</option>
+            <option value="agro">Сельское хозяйство и ветеринария</option>
+            <option value="science">Естественные и точные науки</option>
+            <option value="education">Педагогика и психология</option>
+            <option value="economics">Экономика и управление</option>
+            <option value="law">Юриспруденция</option>
+            <option value="humanities">Гуманитарные науки</option>
+            <option value="social">Общественные науки</option>
+            <option value="building">Архитектура и строительство</option>
+            <option value="media">Искусство, дизайн и медиа</option>
+            <option value="transport">Транспорт и логистика</option>
+</select>
+        </div>
+
         <div class="actions">
-          <button class="button button-main" type="submit">Подобрать вузы</button>
+          <button class="button button-main" id="search" type="submit">Подобрать вузы</button>
           <button class="button button-secondary" type="button" id="exampleButton">Заполнить пример</button>
           <button class="button button-text" type="button" id="clearButton">Очистить</button>
         </div>
@@ -437,10 +457,15 @@ h2 {
 
     <section class="results" id="results" aria-live="polite">
       <div class="results-title">
-        <h2>Результаты подбора</h2>
+        <h2 id="heading">Результаты подбора</h2>
         <span class="result-count" id="resultCount">0</span>
       </div>
       <p class="results-caption" id="resultsCaption">После заполнения формы здесь появятся подходящие программы.</p>
+      <div class="form-row" id="choice" hidden>
+        <label for="university">Вуз</label>
+        <select id="university"></select>
+        <p class="field-note" id="tip"></p>
+      </div>
       <div id="resultsList" class="results-list">
         <div class="empty">Пока ничего не подобрано.</div>
       </div>
@@ -451,7 +476,7 @@ h2 {
   <footer class="footer">
     <div class="container">
       <span>Учебный проект «Поступай»</span>
-      <span>Хотите предложить какие-то улучшения? Пишите мне: — <a href="mailto:markizdecarabaz8@gmail.com">markizdecarabaz8@gmail.com</a></span>
+      <span>Хотите предложить какие-то улучшения? Пишите мне: <a href="mailto:markizdecarabaz8@gmail.com">markizdecarabaz8@gmail.com</a></span>
     </div>
   </footer>
 
@@ -8743,18 +8768,40 @@ const form = field("searchForm");
 const list = field("resultsList");
 const error = field("errorMessage");
 
+// Переключатель находится вне формы, поэтому очистка не меняет режим.
+let planning = false;
+function setMode(plan) {
+  planning = plan;
+  field("byPoints").setAttribute("aria-pressed", String(!plan));
+  field("bySubjects").setAttribute("aria-pressed", String(plan));
+  field("hint").textContent = plan
+    ? "Русский язык уже учтён. Выбери остальные предметы и направление, затем открой требования интересующего вуза."
+    : "Введи баллы ЕГЭ и выбери направление. Сайт покажет программы, где ты проходишь по минимальным требованиям.";
+  field("heading").textContent = plan ? "Подходящие вузы" : "Результаты подбора";
+  field("search").textContent = plan ? "Показать вузы" : "Подобрать вузы";
+  updateForm();
+}
+field("byPoints").onclick = () => setMode(false);
+field("bySubjects").onclick = () => setMode(true);
+
 function resetResults() {
+  field("choice").hidden = true;
+  field("university").textContent = "";
+  field("university").onchange = null;
+  field("tip").textContent = "";
   error.textContent = "";
   field("resultCount").textContent = "0";
-  field("resultsCaption").textContent = "Нажми «Подобрать вузы», чтобы увидеть результаты.";
+  field("resultsCaption").textContent = planning ? "Здесь появятся вузы с подходящими программами." : "Нажми «Подобрать вузы», чтобы увидеть результаты.";
   list.textContent = "";
 }
 
 // При смене режима скрываем баллы. Базовая математика в конкурсе не участвует.
 function updateForm() {
   const base = field("mathType").value === "base";
-  form.classList.toggle("subjects", field("mode").value === "subjects");
+  form.classList.toggle("subjects", planning);
   field("mathScore").hidden = base;
+  field("russianScore").hidden = planning;
+
   field("baseMathWarning").hidden = !base;
   field("mathNote").hidden = base;
   for (const number of [1, 2]) {
@@ -8772,7 +8819,7 @@ function readScores() {
   const math = field("mathType").value;
   if (!math) throw Error("Выбери вариант математики.");
   function add(subject, id) {
-    if (field("mode").value === "subjects") {
+    if (planning) {
       scores[subject] = null;
       return;
     }
@@ -8790,7 +8837,7 @@ function readScores() {
     const subject = field("extraSubject" + number).value;
     const id = "extraScore" + number;
     if (!subject) {
-      if (field("mode").value === "scores" && field(id).value) throw Error("Выбери предмет для введённых баллов.");
+      if (!planning && field(id).value) throw Error("Выбери предмет для введённых баллов.");
       continue;
     }
     if (subject in scores) throw Error("Выбери разные предметы.");
@@ -8822,17 +8869,36 @@ function findBestMatch(options, scores) {
   return best;
 }
 
+// Для планирования показываем каждый подходящий набор, даже если их несколько.
+function requirements(article, options, scores, name) {
+  const suitable = options.filter(limits => findBestMatch([limits], scores));
+  suitable.forEach((limits, index) => {
+    const box = document.createElement("section");
+    box.className = "requirements";
+    const title = document.createElement("h3");
+    title.textContent = name + (suitable.length > 1 ? " · вариант " + (index + 1) : "");
+    box.append(title);
+    let sum = 0;
+    for (const subject in limits) {
+      const row = document.createElement("div");
+      row.className = "limits";
+      row.textContent = subjectNames[subject];
+      const points = document.createElement("b");
+      points.textContent = limits[subject];
+      row.append(points);
+      box.append(row);
+      sum += limits[subject];
+    }
+    const total = document.createElement("p");
+    total.className = "total";
+    total.textContent = "Сумма минимумов ЕГЭ — " + sum;
+    box.append(total);
+    article.append(box);
+  });
+}
+
 function card(program, match, scores, mode) {
-  const rows = [];
-  for (const subject in match.limits) {
-    const value = scores[subject];
-    const result = value === null ? "" : value + " / ";
-    rows.push(subjectNames[subject] + " " + result + match.limits[subject]);
-  }
-  const planning = scores.russian === null;
-  const title = planning ? "Минимумы ЕГЭ" : "Твои баллы / минимум";
-  const sum = planning ? "" : " · Сумма ЕГЭ " + match.total;
-  const article = document.createElement("article");
+  const article = document.createElement(planning ? "details" : "article");
   article.className = "program";
   function line(tag, style, text) {
     const element = document.createElement(tag);
@@ -8840,15 +8906,25 @@ function card(program, match, scores, mode) {
     element.textContent = text;
     article.append(element);
   }
-  line("p", "program-university", program.university + " · " + program.city);
-  line("h3", "", program.program);
-  line("p", "program-reason", title + " — " + rows.join(" · "));
+  if (planning) {
+    line("summary", "", program.program);
+    if (program.budget) requirements(article, program.budget, scores, "Бюджет");
+    requirements(article, program.options, scores, program.mode || "Минимальные баллы ЕГЭ");
+  } else {
+    line("p", "program-university", program.university + " · " + program.city);
+    line("h3", "", program.program);
+    const rows = [];
+    for (const subject in match.limits) {
+      rows.push(subjectNames[subject] + " " + scores[subject] + " / " + match.limits[subject]);
+    }
+    line("p", "program-reason", "Твои баллы / минимум — " + rows.join(" · "));
+  }
   if (program.extra) line("p", "warning", "Дополнительно в вузе — " + program.extra);
-  if (program.places > 0) line("p", "field-note", "Бюджетных мест в конкурсной группе — " + program.places);
+  if (program.places != null) line("p", "field-note", "Бюджетных мест в конкурсной группе — " + program.places);
   if (program.passing) line("p", "field-note", "Проходной балл группы в 2025 году — " + program.passing);
   const meta = document.createElement("div");
   meta.className = "program-meta";
-  meta.textContent = mode + sum;
+  meta.textContent = planning ? program.city : mode + " · Сумма ЕГЭ " + match.total;
   const link = document.createElement("a");
   link.href = program.source;
   link.target = "_blank";
@@ -8857,6 +8933,34 @@ function card(program, match, scores, mode) {
   meta.append(link);
   article.append(meta);
   return article;
+}
+
+// В списке вузов оставляем только те, где есть совпадения.
+function chooseUniversity(matches, scores) {
+  const select = field("university");
+  const names = [...new Set(matches.map(item => item.university))];
+  select.append(new Option("Выбери вуз", ""));
+  for (const name of names) {
+    const count = matches.filter(item => item.university === name).length;
+    select.append(new Option(name + " (" + count + ")", name));
+  }
+  field("choice").hidden = false;
+  field("resultCount").textContent = names.length;
+  field("resultsCaption").textContent = "Подходит программ — " + matches.length +
+    ". В скобках указано число программ в каждом вузе.";
+  select.onchange = function () {
+    list.textContent = "";
+    field("tip").textContent = "";
+    if (!select.value) return;
+    field("tip").textContent = "Нажми на название программы. Сумма минимумов не гарантирует зачисление. Проходной балл за 2025 год указан, если он есть в каталоге.";
+    for (const item of matches) {
+      if (item.university === select.value) list.append(card(item, null, scores));
+    }
+  };
+  if (names.length === 1) {
+    select.value = names[0];
+    select.onchange();
+  }
 }
 
 function searchPrograms(event) {
@@ -8871,6 +8975,7 @@ function searchPrograms(event) {
   }
   const direction = field("direction").value;
   const universities = new Set();
+  const matches = [];
   for (const program of programs) {
     if (direction && program.direction !== direction && program.also !== direction) continue;
     let mode = program.mode || "По требованиям ЕГЭ";
@@ -8882,15 +8987,23 @@ function searchPrograms(event) {
     }
     if (!match) match = findBestMatch(program.options, scores);
     if (!match) continue;
+    if (planning) {
+      matches.push(program);
+      continue;
+    }
     universities.add(program.university);
     list.append(card(program, match, scores, mode));
   }
-  const count = list.children.length;
-  field("resultCount").textContent = count;
-  field("resultsCaption").textContent = "Вузов в подборке — " + universities.size +
-    (scores.russian === null ? ". Проверены только предметы." : ". Проверены минимумы ЕГЭ. Зачисление зависит от конкурса.");
+  const count = planning ? matches.length : list.children.length;
   if (!count) {
-    list.textContent = "В этой выборке совпадений нет. Попробуй все направления или проверь набор предметов и баллы.";
+    field("resultsCaption").textContent = "Совпадений в каталоге нет.";
+    list.textContent = "Попробуй выбрать все направления или изменить набор предметов.";
+  } else if (planning) {
+    chooseUniversity(matches, scores);
+  } else {
+    field("resultCount").textContent = count;
+    field("resultsCaption").textContent = "Вузов в подборке — " + universities.size +
+      ". Проверены минимумы ЕГЭ. Зачисление зависит от конкурса.";
   }
   field("results").scrollIntoView();
 }
@@ -8904,16 +9017,16 @@ field("clearButton").onclick = function () {
 };
 field("exampleButton").onclick = function () {
   form.reset();
-  field("direction").value = "bio";
-  field("russianScore").value = 82;
+  field("direction").value = planning ? "medicine" : "bio";
+  if (!planning) field("russianScore").value = 82;
   field("mathType").value = "base";
   field("extraSubject1").value = "chemistry";
-  field("extraScore1").value = 78;
+  if (!planning) field("extraScore1").value = 78;
   field("extraSubject2").value = "biology";
-  field("extraScore2").value = 85;
+  if (!planning) field("extraScore2").value = 85;
   updateForm();
 };
-updateForm();
+setMode(false);
 
 </script>
 </body>
